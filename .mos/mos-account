@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""MOS account command: one JSON line {username, email, password} on stdin, the same steps as `sitewatcher setup`."""
+import json
+import secrets
+import sys
+
+
+def answer(**fields):
+    print(json.dumps(fields))
+    sys.exit(0 if "result" in fields else 1)
+
+
+try:
+    account = json.loads(sys.stdin.readline())
+    username = str(account.get("username", "")).strip()
+    email = str(account.get("email", "")).strip()
+    password = str(account.get("password", ""))
+except ValueError:
+    answer(error="failed", detail="input is not JSON")
+
+try:
+    from sitewatcher.config import load_config, validate_config
+    from sitewatcher.webapp.bootstrap import configure_web, migrate_web_database
+
+    config = load_config()
+    validate_config(config)
+    configure_web(config)
+    migrate_web_database()
+except Exception as error:
+    answer(error="not-ready", detail=f"SiteWatcher could not open its database ({type(error).__name__})")
+
+from axes.utils import reset as reset_lockout
+from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django.db import connection, transaction
+
+from sitewatcher import storage
+from sitewatcher.webapp.models import Workspace
+
+workspace = Workspace.objects.select_related("user").first()
+created = workspace is None
+user = get_user_model()(username=username) if created else workspace.user
+user.username = username
+try:
+    user.full_clean(exclude=["password"])
+except ValidationError:
+    answer(error="username-rejected", detail="SiteWatcher usernames are letters, digits and @.+-_ up to 150 characters")
+try:
+    validate_password(password, user)
+except ValidationError as error:
+    answer(error="password-rejected", detail=" ".join(error.messages))
+
+with transaction.atomic():
+    # A new hash would sign out every browser, so an unchanged password is left alone.
+    if created or not user.check_password(password):
+        user.set_password(password)
+    user.save()
+    if created:
+        taken = set(storage.list_users())
+        owner_id = None
+        while owner_id is None or owner_id in taken:
+            owner_id = secrets.randbelow(2**62 - 1) + 1
+        Workspace.objects.create(pk=1, user=user, owner_id=owner_id, notification_email=email)
+        with connection.cursor() as cursor:
+            cursor.execute("INSERT INTO users(telegram_id) VALUES (%s) ON CONFLICT(telegram_id) DO NOTHING", [owner_id])
+reset_lockout(username=username)
+answer(result="created" if created else "updated")
