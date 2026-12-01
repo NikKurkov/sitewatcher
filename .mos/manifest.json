@@ -13,6 +13,9 @@
   ],
   "icon": "icon.svg",
   "packageFiles": [
+    "screenshots/overview.png",
+    "screenshots/details.png",
+    "screenshots/history.png",
     "mos-account"
   ],
   "setup": {
@@ -76,6 +79,23 @@
       "UptimeRobot",
       "Pingdom",
       "StatusCake"
+    ],
+    "screenshots": [
+      {
+        "src": "screenshots/overview.png",
+        "alt": "The SiteWatcher overview: eight websites grouped as Main, Clients and Community, each with its status, a bar of recent checks and its average response time",
+        "caption": "Every site you run, and which ones need attention"
+      },
+      {
+        "src": "screenshots/details.png",
+        "alt": "A website opened in place, with its response-time chart and its checks: TLS certificate warning, availability, IP address, ping and domain registration",
+        "caption": "Warned before a certificate runs out"
+      },
+      {
+        "src": "screenshots/history.png",
+        "alt": "The history of one website, 95.8% of checks successful in the last 24 hours, with the four failed checks of a short outage marked in red",
+        "caption": "See exactly when a site was down"
+      }
     ],
     "tags": [
       "monitoring",
