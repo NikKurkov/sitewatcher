@@ -7,6 +7,7 @@
 
 <p align="center"><strong>Проверяет ваши сайты и сообщает, если что-то пошло не так.</strong></p>
 <p align="center"><strong><a href="https://monitoring.kurkov.dev/demo">Открыть демо</a></strong></p>
+<p align="center"><a href="https://myownsuite.org/docs/community-apps/#sitewatcher"><img src="https://myownsuite.org/brand/badges/install-on-mos.svg" alt="Install on My Own Suite"></a></p>
 <p align="center"><strong>Русский</strong> · <a href="README.md">English</a></p>
 
 [![Обзор сайтов в тёмной теме — демонстрационные данные](docs/screenshots/readme-overview-dark-ru.png)](docs/screenshots/readme-overview-dark-ru.png)
@@ -50,12 +51,6 @@ docker compose up -d
 Команда `setup` попросит придумать логин и пароль. Когда обе команды завершатся, откройте **http://127.0.0.1:8080**, войдите и нажмите **«Добавить домен»** (значок **+** вверху).
 
 Базовые проверки работают сразу. Telegram и дополнительные сервисы можно подключить позже. По умолчанию панель открывается только на той машине, где запущен SiteWatcher. Чтобы проверки продолжались, оставьте её включённой.
-
-### Установка в My Own Suite
-
-[![Install on My Own Suite](https://myownsuite.org/brand/badges/install-on-mos.svg)](https://myownsuite.org/docs/community-apps/#sitewatcher)
-
-Если у вас есть [My Own Suite](https://myownsuite.org), вставьте `https://github.com/NikKurkov/sitewatcher` в поиск на экране Apps в Suite Manager. MOS соберёт SiteWatcher из опубликованного образа и создаст вашу учётную запись во время установки, поэтому шаг `setup` не нужен. Уведомления по почте настраиваются позже в настройках. Нужна MOS 0.24.0 или новее.
 
 ## Что дальше
 
