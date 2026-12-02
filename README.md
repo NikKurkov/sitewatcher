@@ -50,6 +50,12 @@ The `setup` command asks for a username and password. Once both commands finish,
 
 Basic checks work straight away. You can connect Telegram and other services later. The dashboard is local by default. Leave the computer or server running so checks can continue.
 
+### Install on My Own Suite
+
+[![Install on My Own Suite](https://myownsuite.org/brand/badges/install-on-mos.svg)](https://myownsuite.org/docs/community-apps/#sitewatcher)
+
+If you run [My Own Suite](https://myownsuite.org), paste `https://github.com/NikKurkov/sitewatcher` into the Apps search in Suite Manager. MOS builds SiteWatcher from the published image and creates your account during the install, so there is no `setup` step. Email alerts are set up later in Settings. Needs MOS 0.24.0 or newer.
+
 ## Next steps
 
 The **[user guide](docs/usage.en.md)** covers installation without Docker, adding websites, understanding results, Telegram, proxies, extra checks, public status pages, updates and backups.
