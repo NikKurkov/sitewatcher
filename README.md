@@ -7,7 +7,6 @@
 
 <p align="center"><strong>Checks your websites and lets you know when something goes wrong.</strong></p>
 <p align="center"><strong><a href="https://monitoring.kurkov.dev/demo">Open the live demo</a></strong></p>
-<p align="center"><a href="https://myownsuite.org/docs/community-apps/#sitewatcher"><img src="https://myownsuite.org/brand/badges/install-on-mos.svg" alt="Install on My Own Suite"></a></p>
 <p align="center"><a href="README.ru.md">Русский</a> · <strong>English</strong></p>
 
 [![Website overview in dark mode — demo data](docs/screenshots/readme-overview-dark-en.png)](docs/screenshots/readme-overview-dark-en.png)
@@ -50,6 +49,12 @@ docker compose up -d
 The `setup` command asks for a username and password. Once both commands finish, open **http://127.0.0.1:8080**, sign in and click **Add domain** (the **+** icon at the top).
 
 Basic checks work straight away. You can connect Telegram and other services later. The dashboard is local by default. Leave the computer or server running so checks can continue.
+
+### Install on My Own Suite
+
+[![Install on My Own Suite](https://myownsuite.org/brand/badges/install-on-mos.svg)](https://myownsuite.org/docs/community-apps/#sitewatcher)
+
+If you run [My Own Suite](https://myownsuite.org), paste `https://github.com/NikKurkov/sitewatcher` into the Apps search in Suite Manager. MOS builds SiteWatcher from the published image and creates your account during the install, so there is no `setup` step. Email alerts are set up later in Settings. Needs MOS 0.24.0 or newer.
 
 ## Next steps
 
