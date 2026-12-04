@@ -6,6 +6,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     XDG_CACHE_HOME=/data/cache
 
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends traceroute \
     && rm -rf /var/lib/apt/lists/*
 
@@ -21,6 +22,7 @@ RUN python -m pip install --no-cache-dir pip==26.3 \
 COPY README.md LICENSE ./
 COPY sitewatcher ./sitewatcher
 RUN pip install --no-cache-dir --no-deps . \
+    && python -m pip uninstall -y pip \
     && useradd --uid 10001 --create-home --shell /usr/sbin/nologin sitewatcher \
     && mkdir -p /data \
     && chown sitewatcher:sitewatcher /data
