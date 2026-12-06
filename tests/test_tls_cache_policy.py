@@ -8,8 +8,17 @@ from sitewatcher.checks.tls_cert import TlsCertCheck,_TlsResult
 from sitewatcher.checks.base import Status
 
 
+# Locale-independent OpenSSL notAfter rendering; strftime('%b') would localize the month.
+ENGLISH_MONTH = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
+
+
+def openssl_not_after(moment):
+    return f'{ENGLISH_MONTH[moment.month - 1]} {moment.day:2d} {moment:%H:%M:%S} {moment.year} GMT'
+
+
 def certificate():
-    return {'notAfter':(datetime.now(timezone.utc)+timedelta(days=90)).strftime('%b %d %H:%M:%S %Y GMT'),
+    return {'notAfter':openssl_not_after(datetime.now(timezone.utc)+timedelta(days=90)),
             'subjectAltName':(('DNS','cache.example'),)}
 
 
