@@ -51,6 +51,12 @@ docker compose up -d
 
 Базовые проверки работают сразу. Telegram и дополнительные сервисы можно подключить позже. По умолчанию панель открывается только на той машине, где запущен SiteWatcher. Чтобы проверки продолжались, оставьте её включённой.
 
+### Установка в My Own Suite
+
+[![Install on My Own Suite](https://myownsuite.org/brand/badges/install-on-mos.svg)](https://myownsuite.org/docs/community-apps/#sitewatcher)
+
+Если у вас есть [My Own Suite](https://myownsuite.org), вставьте `https://github.com/NikKurkov/sitewatcher` в поиск на экране Apps в Suite Manager. MOS соберёт SiteWatcher из опубликованного образа и создаст вашу учётную запись во время установки, поэтому шаг `setup` не нужен. Уведомления по почте настраиваются позже в настройках. Нужна MOS 0.24.0 или новее.
+
 ## Что дальше
 
 В **[руководстве пользователя](docs/usage.ru.md)** описано, как запустить SiteWatcher без Docker, добавлять сайты, читать результаты, настраивать Telegram, прокси, дополнительные проверки и страницы состояния, обновляться и делать резервные копии.

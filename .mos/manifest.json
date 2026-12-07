@@ -1,0 +1,159 @@
+{
+  "manifestVersion": 1,
+  "id": "sitewatcher",
+  "name": "SiteWatcher",
+  "version": "1.0.0",
+  "appVersion": "0.4.0",
+  "minimumMosVersion": "0.24.0",
+  "summary": "Watches your websites: uptime and response-time history, TLS certificate and domain expiry, and public status pages.",
+  "category": "tools",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "icon": "icon.svg",
+  "packageFiles": [
+    "screenshots/overview.png",
+    "screenshots/details.png",
+    "screenshots/history.png",
+    "mos-account"
+  ],
+  "setup": {
+    "fields": [
+      {
+        "id": "adminUsername",
+        "type": "text",
+        "label": "SiteWatcher username",
+        "required": true,
+        "default": "${owner.email}"
+      }
+    ]
+  },
+  "account": {
+    "service": "sitewatcher",
+    "command": [
+      "/usr/local/bin/mos-account"
+    ],
+    "username": {
+      "field": "adminUsername",
+      "pattern": "[A-Za-z0-9@.+_-]{1,150}"
+    }
+  },
+  "resources": {
+    "services": {
+      "sitewatcher": {
+        "dockerfile": "Dockerfile",
+        "internalPort": 8080,
+        "env": {
+          "DATABASE_PATH": "/data/sitewatcher.db",
+          "SITEWATCHER_WEB_BIND": "0.0.0.0",
+          "SITEWATCHER_WEB_ALLOWED_HOSTS": "127.0.0.1,localhost,${app.host}",
+          "SITEWATCHER_WEB_TRUST_PROXY": "1",
+          "MOS_APP_SCHEME": "${app.scheme}"
+        },
+        "volumes": [
+          "data:/data"
+        ]
+      }
+    }
+  },
+  "routes": [
+    {
+      "host": "sitewatcher",
+      "service": "sitewatcher"
+    }
+  ],
+  "health": {
+    "type": "http",
+    "url": "http://sitewatcher:8080/healthz"
+  },
+  "homepage": {
+    "group": "Tools",
+    "name": "SiteWatcher",
+    "description": "Uptime, certificates and domains of your websites",
+    "icon": "mdi-web-check"
+  },
+  "catalog": {
+    "description": "SiteWatcher keeps an eye on the websites you run. It records whether each site is up and how fast it answers, warns you before a TLS certificate or a domain registration runs out, and can publish a public status page for your visitors. Alerts can go to email or, optionally, Telegram.",
+    "replaces": [
+      "UptimeRobot",
+      "Pingdom",
+      "StatusCake"
+    ],
+    "screenshots": [
+      {
+        "src": "screenshots/overview.png",
+        "alt": "The SiteWatcher overview: eight websites grouped as Main, Clients and Community, each with its status, a bar of recent checks and its average response time",
+        "caption": "Every site you run, and which ones need attention"
+      },
+      {
+        "src": "screenshots/details.png",
+        "alt": "A website opened in place, with its response-time chart and its checks: TLS certificate warning, availability, IP address, ping and domain registration",
+        "caption": "Warned before a certificate runs out"
+      },
+      {
+        "src": "screenshots/history.png",
+        "alt": "The history of one website, 95.8% of checks successful in the last 24 hours, with the four failed checks of a short outage marked in red",
+        "caption": "See exactly when a site was down"
+      }
+    ],
+    "tags": [
+      "monitoring",
+      "uptime",
+      "status page",
+      "certificates",
+      "domains"
+    ],
+    "features": [
+      {
+        "title": "Uptime and response-time history",
+        "body": "Every site you add is checked on a schedule, and its history is kept on your own server."
+      },
+      {
+        "title": "Certificate and domain expiry",
+        "body": "Warns you before a TLS certificate or a domain registration expires."
+      },
+      {
+        "title": "Public status pages",
+        "body": "Publish a status page for the sites you choose. It is off until you turn it on."
+      }
+    ],
+    "resourceHint": {
+      "level": "low",
+      "label": "Low",
+      "description": "A small Python web app and its check worker in one container, sharing one SQLite database."
+    },
+    "privacy": {
+      "summary": "Checks reach only the websites you add, plus the DNS and domain-registry (RDAP) services needed to check them.",
+      "notes": [
+        "No telemetry or analytics.",
+        "Telegram alerts and VirusTotal lookups are optional and off until you configure them in SiteWatcher.",
+        "All history lives in one SQLite database in the app's volume on your server."
+      ]
+    },
+    "links": {
+      "repository": "https://github.com/NikKurkov/sitewatcher"
+    }
+  },
+  "onboarding": {
+    "title": "Using SiteWatcher",
+    "summary": "Sign in with the username and password you chose during install, then add the websites to watch.",
+    "sections": [
+      {
+        "id": "getting-started",
+        "type": "steps",
+        "title": "Getting started",
+        "steps": [
+          "Open SiteWatcher from your MOS dashboard and sign in.",
+          "Click Add domain (the + icon at the top) and enter a website you run.",
+          "Basic checks start straight away; email and Telegram alerts can be set up later in Settings."
+        ]
+      }
+    ]
+  },
+  "update": {
+    "backupRequired": false,
+    "downtime": "brief",
+    "rollback": "safe"
+  }
+}
