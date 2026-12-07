@@ -80,7 +80,7 @@ def test_mos_supervisor_stops_both_children(tmp_path, stop_worker):
     env = {**os.environ, 'PATH': str(tmp_path) + os.pathsep + os.environ['PATH'],
            'TEST_PID_DIR': str(tmp_path),
            'SITEWATCHER_WORKER_HEARTBEAT': str(tmp_path / 'heartbeat')}
-    process = subprocess.Popen([sys.executable, str(ROOT / '.mos/entrypoint.sh')], env=env)
+    process = subprocess.Popen([sys.executable, str(ROOT / '.mos/entrypoint.py')], env=env)
     try:
         deadline = time.monotonic() + 10
         while not all((tmp_path / name).exists() for name in ('worker', 'web')):

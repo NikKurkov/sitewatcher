@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "sitewatcher",
   "name": "SiteWatcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "appVersion": "0.4.0",
   "minimumMosVersion": "0.24.0",
   "summary": "Watches your websites: uptime and response-time history, TLS certificate and domain expiry, and public status pages.",
