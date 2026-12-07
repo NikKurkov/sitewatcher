@@ -12,9 +12,13 @@ def answer(**fields):
 
 try:
     account = json.loads(sys.stdin.readline())
-    username = str(account.get("username", "")).strip()
-    email = str(account.get("email", "")).strip()
-    password = str(account.get("password", ""))
+    if not isinstance(account, dict) or any(
+        not isinstance(account.get(field, ""), str) for field in ("username", "email", "password")
+    ):
+        answer(error="invalid-input", detail="username, email and password must be strings")
+    username = account.get("username", "").strip()
+    email = account.get("email", "").strip()
+    password = account.get("password", "")
 except ValueError:
     answer(error="failed", detail="input is not JSON")
 
@@ -38,7 +42,12 @@ from django.db import connection, transaction
 from sitewatcher import storage
 from sitewatcher.webapp.models import Workspace
 
-workspace = Workspace.objects.select_related("user").first()
+try:
+    workspace = Workspace.objects.select_related("user").get()
+except Workspace.DoesNotExist:
+    workspace = None
+except Workspace.MultipleObjectsReturned:
+    answer(error="ambiguous-owner", detail="Exactly one configured owner is required")
 created = workspace is None
 user = get_user_model()(username=username) if created else workspace.user
 user.username = username
