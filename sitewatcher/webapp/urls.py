@@ -32,10 +32,16 @@ ASSETS = {
 @require_safe
 def health(request):
     import sqlite3
+    import os
+    import time
+    from pathlib import Path
     from contextlib import closing
     from sitewatcher import storage
 
     try:
+        heartbeat = os.getenv('SITEWATCHER_WORKER_HEARTBEAT')
+        if heartbeat and not 0 <= time.time() - Path(heartbeat).stat().st_mtime <= 60:
+            return JsonResponse({'status': 'unavailable'}, status=503)
         # A read-only connection neither initializes storage nor recreates a lost database.
         with closing(sqlite3.connect(storage.DEFAULT_DB.resolve().as_uri() + '?mode=ro',
                                      uri=True, timeout=1)) as connection:

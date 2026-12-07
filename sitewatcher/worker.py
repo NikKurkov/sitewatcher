@@ -1,7 +1,10 @@
 """Unattended monitoring with optional Telegram delivery, without update polling."""
 from __future__ import annotations
 
+import asyncio
 from asyncio import sleep
+import os
+from pathlib import Path
 from contextlib import AsyncExitStack
 from datetime import datetime, timedelta, timezone
 import logging
@@ -25,6 +28,23 @@ log = logging.getLogger(__name__)
 
 
 async def run_worker(cfg: AppConfig) -> None:
+    """Optionally report event-loop liveness for installations sharing a container."""
+    path = os.getenv('SITEWATCHER_WORKER_HEARTBEAT')
+    if not path:
+        await _run_worker(cfg)
+        return
+
+    async def heartbeat():
+        while True:
+            Path(path).touch()
+            await asyncio.sleep(10)
+
+    async with asyncio.TaskGroup() as group:
+        group.create_task(heartbeat())
+        group.create_task(_run_worker(cfg))
+
+
+async def _run_worker(cfg: AppConfig) -> None:
     """Own scheduling until cancellation; web processes never enter this loop."""
     with scheduler_lock.acquire(storage.DEFAULT_DB):
         async with (

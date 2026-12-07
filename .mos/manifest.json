@@ -49,7 +49,8 @@
           "SITEWATCHER_WEB_BIND": "0.0.0.0",
           "SITEWATCHER_WEB_ALLOWED_HOSTS": "127.0.0.1,localhost,${app.host}",
           "SITEWATCHER_WEB_TRUST_PROXY": "1",
-          "MOS_APP_SCHEME": "${app.scheme}"
+          "MOS_APP_SCHEME": "${app.scheme}",
+          "SITEWATCHER_WORKER_HEARTBEAT": "/tmp/sitewatcher-worker-heartbeat"
         },
         "volumes": [
           "data:/data"

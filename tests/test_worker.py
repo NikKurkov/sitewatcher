@@ -680,3 +680,28 @@ def test_email_subscription_delivers_without_bot_token(monkeypatch):
     run_ticks(monkeypatch, cfg)
     assert len(sent) == 1 and sent[0][0] == 7 and 'CRIT' in sent[0][1]
     assert storage.get_alert_state(7, 'example.com', channel='email')['last_overall'] == 'CRIT'
+
+
+def test_opt_in_worker_heartbeat_stops_with_worker(monkeypatch, tmp_path):
+    from sitewatcher import worker
+
+    heartbeat = tmp_path / 'heartbeat'
+    monkeypatch.setenv('SITEWATCHER_WORKER_HEARTBEAT', str(heartbeat))
+
+    async def idle_worker(cfg):
+        assert heartbeat.exists()
+        await asyncio.Future()
+
+    monkeypatch.setattr(worker, '_run_worker', idle_worker)
+
+    async def scenario():
+        task = asyncio.create_task(worker.run_worker(config()))
+        await asyncio.sleep(0.02)
+        assert heartbeat.exists() and not task.done()
+        task.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await task
+        assert not [task for task in asyncio.all_tasks()
+                    if task is not asyncio.current_task() and not task.done()]
+
+    asyncio.run(scenario())

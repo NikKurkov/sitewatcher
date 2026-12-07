@@ -177,3 +177,17 @@ def test_health_does_not_create_a_missing_database(web_database, client, monkeyp
         response = client.get('/healthz', HTTP_HOST='localhost')
         assert response.status_code == 503
         assert not path.exists()
+
+
+def test_opt_in_worker_health_rejects_missing_or_stale_heartbeat(
+        web_database, client, monkeypatch, tmp_path):
+    import os
+    import time
+
+    heartbeat = tmp_path / 'worker-heartbeat'
+    monkeypatch.setenv('SITEWATCHER_WORKER_HEARTBEAT', str(heartbeat))
+    assert client.get('/healthz', HTTP_HOST='localhost').status_code == 503
+    heartbeat.touch()
+    assert client.get('/healthz', HTTP_HOST='localhost').status_code == 200
+    os.utime(heartbeat, (time.time() - 90, time.time() - 90))
+    assert client.get('/healthz', HTTP_HOST='localhost').status_code == 503
