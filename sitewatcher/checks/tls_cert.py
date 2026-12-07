@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import json
+import re
 import ssl
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -21,6 +22,19 @@ class _TlsResult:
     """Container with raw peer certificate and timestamps."""
     cert: dict[str, Any]
     fetched_at: datetime
+
+
+# OpenSSL prints notAfter with fixed English month names and a 'GMT' suffix, with the
+# day space-padded to two digits ('Jul  9 12:00:00 2027 GMT'). datetime.strptime's %b
+# and %Z are locale-dependent, so on a host with a non-English LC_TIME every certificate
+# would be reported as having no notAfter. Parse the fixed format explicitly instead.
+_OPENSSL_NOT_AFTER = re.compile(
+    r"([A-Za-z]{3})\s+(\d{1,2})\s+(\d{1,2}):(\d{2}):(\d{2})\s+(\d{4})\s+(GMT|UTC)", re.IGNORECASE,
+)
+_MONTHS = {
+    "jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+    "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12,
+}
 
 
 def _flatten_x509_name(seq: Any) -> list[tuple[str, str]]:
@@ -81,12 +95,18 @@ def _parse_not_after(cert: dict[str, Any]) -> Optional[datetime]:
     s = str(raw).strip()
 
     # OpenSSL default: e.g. 'Jun 10 12:00:00 2025 GMT'
-    for fmt in ("%b %d %H:%M:%S %Y %Z", "%b %d %H:%M:%S %Y GMT"):
-        try:
-            dt = datetime.strptime(s, fmt).replace(tzinfo=timezone.utc)
-            return dt
-        except ValueError:
-            pass
+    match = _OPENSSL_NOT_AFTER.fullmatch(s)
+    if match is not None:
+        month = _MONTHS.get(match.group(1).lower())
+        if month is not None:
+            try:
+                return datetime(
+                    int(match.group(6)), month, int(match.group(2)),
+                    int(match.group(3)), int(match.group(4)), int(match.group(5)),
+                    tzinfo=timezone.utc,
+                )
+            except ValueError:
+                return None
 
     try:
         dt = datetime.fromisoformat(s)

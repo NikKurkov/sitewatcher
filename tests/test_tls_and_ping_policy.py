@@ -11,6 +11,14 @@ from sitewatcher.checks.base import Status
 
 NOW = datetime(2026, 10, 21, 12, tzinfo=timezone.utc)
 
+# Locale-independent OpenSSL notAfter rendering; strftime('%b') would localize the month.
+ENGLISH_MONTH = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
+
+
+def openssl_not_after(moment):
+    return f'{ENGLISH_MONTH[moment.month - 1]} {moment.day:2d} {moment:%H:%M:%S} {moment.year} GMT'
+
 
 class FixedDatetime(datetime):
     @classmethod
@@ -33,7 +41,7 @@ def test_tls_expiry_and_identity_policy(monkeypatch, days, sans, expected):
     monkeypatch.setattr(tls_cert, 'datetime', FixedDatetime)
     expiration = NOW + timedelta(days=days)
     cert = {
-        'notAfter': expiration.strftime('%b %d %H:%M:%S %Y GMT'),
+        'notAfter': openssl_not_after(expiration),
         'subjectAltName': [('DNS', name) for name in sans],
     }
     check = tls_cert.TlsCertCheck('example.test')
@@ -54,6 +62,53 @@ def test_tls_missing_or_invalid_expiry_is_unknown(monkeypatch, expiration):
         cert={'notAfter': expiration, 'subjectAltName': [('DNS', 'example.test')]}, fetched_at=NOW,
     )))
     assert asyncio.run(check.run()).status is Status.UNKNOWN
+
+
+@pytest.mark.parametrize(('raw', 'expected'), [
+    ('Jun 10 12:00:00 2025 GMT', datetime(2025, 6, 10, 12, tzinfo=timezone.utc)),
+    ('jul  9 08:09:10 2027 gmt', datetime(2027, 7, 9, 8, 9, 10, tzinfo=timezone.utc)),
+    ('Jun 10 12:00:00 2025 UTC', datetime(2025, 6, 10, 12, tzinfo=timezone.utc)),
+])
+def test_tls_not_after_parses_fixed_english_dates(raw, expected):
+    assert tls_cert._parse_not_after({'notAfter': raw}) == expected
+
+
+@pytest.mark.parametrize('raw', [
+    'Jun 32 12:00:00 2025 GMT', 'Jun 10 25:61:00 2025 GMT', 'Red 10 12:00:00 2025 GMT',
+    'Jun 10 12:00:00 2025 MSK', 'Jun 10 12:00:00 2025', 'not a date', '',
+])
+def test_tls_not_after_rejects_malformed_dates(raw):
+    assert tls_cert._parse_not_after({'notAfter': raw}) is None
+
+
+def test_tls_not_after_parsing_is_locale_independent(monkeypatch):
+    """A non-English LC_TIME host must not break OpenSSL notAfter parsing.
+
+    datetime.strptime builds %b month names from calendar.month_abbr, which the C
+    library localizes. Rebuild the strptime cache with Russian abbreviations to
+    reproduce such a host and keep the fixed OpenSSL format readable.
+    """
+    import _strptime
+
+    russian = ['', 'янв', 'фев', 'мар', 'апр', 'май', 'июн',
+               'июл', 'авг', 'сен', 'окт', 'ноя', 'дек']
+
+    class localized_calendar:
+        def __init__(self, module):
+            self._module = module
+
+        def __getattr__(self, name):
+            return getattr(self._module, name)
+
+        @property
+        def month_abbr(self):
+            return russian
+
+    monkeypatch.setattr(_strptime, 'calendar', localized_calendar(_strptime.calendar))
+    monkeypatch.setattr(_strptime, '_TimeRE_cache', _strptime.TimeRE())
+    monkeypatch.setattr(_strptime, '_regex_cache', {})
+    assert tls_cert._parse_not_after({'notAfter': 'Jun 10 12:00:00 2025 GMT'}) == datetime(
+        2025, 6, 10, 12, tzinfo=timezone.utc)
 
 
 @pytest.mark.parametrize('expiration', ['2026-11-21T12:00:00', '2026-11-21T15:00:00+03:00'])
