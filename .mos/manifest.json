@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "sitewatcher",
   "name": "SiteWatcher",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "appVersion": "0.4.0",
   "minimumMosVersion": "0.24.0",
   "summary": "Watches your websites: uptime and response-time history, TLS certificate and domain expiry, and public status pages.",
@@ -16,7 +16,8 @@
     "screenshots/overview.png",
     "screenshots/details.png",
     "screenshots/history.png",
-    "mos-account"
+    "mos-account",
+    "entrypoint.py"
   ],
   "setup": {
     "fields": [
